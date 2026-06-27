@@ -1,16 +1,30 @@
-## Hi there 👋
+# Hi, I'm Jimin Song 👋
 
-<!--
-**jiminRolandSong/jiminRolandSong** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+**Data Engineer | Analytics Engineer**
 
-Here are some ideas to get you started:
+Building cloud-native data pipelines with **Apache Airflow, dbt, Snowflake, Apache Kafka, PySpark, BigQuery, and AWS.**
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+---
+
+## Featured Projects
+
+🚀 GitHub Event Analytics Pipeline  
+40K+ GitHub events/hour → Snowflake → dbt → AI Insights
+
+⚡ Yelp Streaming Analytics Pipeline  
+Kafka → PySpark → Databricks → BigQuery
+
+📈 Financial Intelligence Pipeline  
+AWS Lambda → BigQuery → Claude API
+
+---
+
+## Tech Stack
+
+Python • SQL • Airflow • dbt • Snowflake • Kafka • PySpark • BigQuery • AWS
+
+---
+
+📫 **LinkedIn:** linkedin.com/in/jimin-song-985240203
+
+📧 **Email:** aangava1117@gmail.com
