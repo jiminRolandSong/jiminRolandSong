@@ -29,29 +29,32 @@ Docker • Databricks • Git • Streamlit
 
 # 🚀 Featured Projects
 
-## GitHub Event Analytics Pipeline
+## GitHub Event Lakehouse
 
-**Modern ELT pipeline processing 40K+ GitHub events/hour using AWS Lambda, Snowflake, dbt, Apache Airflow, Claude API, and Streamlit.**
+**Daily lakehouse pipeline on GH Archive: S3 + Apache Iceberg, Amazon Athena, dbt, MWAA Serverless, Claude API, and Streamlit — built to benchmark how table layout and query engines affect performance and cost.**
 
 ### Highlights
 
-- Hourly ELT pipeline from GH Archive → Amazon S3 → Snowflake
-- Apache Airflow orchestration with automated dbt transformations and testing
-- Incremental dbt models with MERGE-based deduplication and source freshness validation
-- AI-generated GitHub trend briefings powered by Claude API
-- Interactive Streamlit dashboard for repository and contributor analytics
+- Hourly ingestion from GH Archive to Amazon S3 with AWS Lambda and EventBridge Scheduler
+- Medallion layers (bronze → silver → gold) as Iceberg tables, built daily by dbt-athena on MWAA Serverless
+- Idempotent day-partition replace (no delete files), daily VACUUM, dbt tests on every run
+- Infrastructure as code with Terraform; failure alerts and CloudWatch dashboard
+- AI-generated daily trend briefing with Claude API; Streamlit dashboard reads exported files only
+- Benchmark harness in progress: Athena vs DuckDB vs PostgreSQL across partitioning, compaction, and sorting (Snowflake baseline measured before migration)
 
 **Tech Stack**
 
-AWS Lambda • Amazon S3 • Apache Airflow • Snowflake • dbt Core • Claude API • Streamlit
+Amazon S3 • Apache Iceberg • Amazon Athena • AWS Glue • dbt Core • MWAA Serverless • Terraform • AWS Lambda • Claude API • Streamlit
 
 **Repository**
 
-https://github.com/jiminRolandSong/gh-archive-dbt
+https://github.com/jiminRolandSong/gh-archive-lakehouse
 
 **Live Demo**
 
-https://gh-archive-dbt-jimin.streamlit.app/
+https://gh-archive-lakehouse.streamlit.app/
+
+*Previous version (Snowflake + Airflow): [gh-archive-dbt](https://github.com/jiminRolandSong/gh-archive-dbt)*
 
 ---
 
