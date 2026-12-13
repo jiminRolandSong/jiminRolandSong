@@ -31,20 +31,28 @@ Docker • Databricks • Git • Streamlit
 
 ## GitHub Event Lakehouse
 
-**Daily lakehouse pipeline on GH Archive: S3 + Apache Iceberg, Amazon Athena, dbt, MWAA Serverless, Claude API, and Streamlit — built to benchmark how table layout and query engines affect performance and cost.**
+**Daily lakehouse pipeline on GH Archive (S3 + Apache Iceberg, Athena, dbt, MWAA Serverless) and a benchmark that changes one thing at a time (table layout or query engine) and explains each result from execution plans and file layout.**
 
-### Highlights
+### Results
+
+One day = 3.9M rows, one week = 27.9M rows / 795 MB; both fit in memory on the test machine.
+
+- **Partitioning:** without day partitions, a one-day Athena query on the week table scanned 26.6 MB → 262.6 MB (about 10× the cost) while run time barely moved (2.16 s → 2.38 s)
+- **Column pruning:** reading 2 of 7 columns cut Athena's scan from 116.6 MB to 13.9 MB, the compressed size of those two columns
+- **PostgreSQL:** a B-tree index made a full-week aggregation slower, not faster (cold 35.9 s → 211.5 s): the plan walked the whole index and fetched every row from the heap in index order
+- **Engines:** DuckDB on one EC2 was fastest in all 32 query cells at this size; on the full 795 MB scan Athena was within 1.7×, and an always-on EC2 is cheaper than Athena only above 57–4,343 runs per hour depending on the query
+- **Trustworthy numbers:** frozen queries, cross-engine result-hash checks, shuffled cold/warm runs, and a reproducibility check whose failures (48 of 100 cells) are reported, not hidden
+
+### Pipeline
 
 - Hourly ingestion from GH Archive to Amazon S3 with AWS Lambda and EventBridge Scheduler
-- Medallion layers (bronze → silver → gold) as Iceberg tables, built daily by dbt-athena on MWAA Serverless
-- Idempotent day-partition replace (no delete files), daily VACUUM, dbt tests on every run
-- Infrastructure as code with Terraform; failure alerts and CloudWatch dashboard
-- AI-generated daily trend briefing with Claude API; Streamlit dashboard reads exported files only
-- Benchmark harness in progress: Athena vs DuckDB vs PostgreSQL across partitioning, compaction, and sorting (Snowflake baseline measured before migration)
+- Bronze → silver → gold Iceberg tables built daily by dbt-athena on MWAA Serverless, with idempotent day-partition replace and dbt tests on every run
+- Terraform for all AWS resources, failure alerts and runbooks; about $10 a month to run
+- Daily AI trend briefing with Claude API; Streamlit dashboard
 
 **Tech Stack**
 
-Amazon S3 • Apache Iceberg • Amazon Athena • AWS Glue • dbt Core • MWAA Serverless • Terraform • AWS Lambda • Claude API • Streamlit
+Amazon S3 • Apache Iceberg • Amazon Athena • AWS Glue • DuckDB • PostgreSQL • dbt Core • MWAA Serverless • Terraform • AWS Lambda • Claude API • Streamlit
 
 **Repository**
 
@@ -54,7 +62,7 @@ https://github.com/jiminRolandSong/gh-archive-lakehouse
 
 https://gh-archive-lakehouse.streamlit.app/
 
-*Previous version (Snowflake + Airflow): [gh-archive-dbt](https://github.com/jiminRolandSong/gh-archive-dbt)*
+*Previous version (Snowflake + Airflow, archived): [gh-archive-dbt](https://github.com/jiminRolandSong/gh-archive-dbt)*
 
 ---
 
