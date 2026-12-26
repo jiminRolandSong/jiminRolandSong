@@ -1,10 +1,10 @@
 # Hi, I'm Jimin Song 👋
 
-## Data Engineer | Analytics Engineer
+## Data Engineer | Database Platform
 
-I build cloud-native batch and streaming data pipelines that transform raw data into reliable, analytics-ready datasets.
+I build data pipelines on AWS, and I measure how databases store and read data to explain why queries are fast, slow or expensive.
 
-My interests include modern data engineering, analytics engineering, cloud data platforms, and AI-powered analytics applications.
+My interests include database internals, PostgreSQL, lakehouse storage, and running data platforms reliably.
 
 ---
 
