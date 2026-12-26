@@ -1,10 +1,10 @@
 # Hi, I'm Jimin Song 👋
 
-## Data Engineer | Analytics Engineer
+## Data Engineer | Database Platform
 
-I build cloud-native batch and streaming data pipelines that transform raw data into reliable, analytics-ready datasets.
+I build data pipelines on AWS, and I measure how databases store and read data to explain why queries are fast, slow or expensive.
 
-My interests include modern data engineering, analytics engineering, cloud data platforms, and AI-powered analytics applications.
+My interests include database internals, PostgreSQL, lakehouse storage, and running data platforms reliably.
 
 ---
 
@@ -14,16 +14,16 @@ My interests include modern data engineering, analytics engineering, cloud data 
 Python • SQL
 
 ### Data Engineering
-Apache Airflow • dbt Core • Apache Kafka • PySpark
+Apache Airflow • dbt Core • Apache Kafka • PySpark • Apache Iceberg
 
 ### Data Warehousing
-Snowflake • BigQuery • PostgreSQL • Dimensional Modeling • Star Schema
+Snowflake • BigQuery • Amazon Athena • DuckDB • PostgreSQL • Dimensional Modeling • Star Schema
 
 ### Cloud
 AWS Lambda • Amazon S3 • EventBridge • ECR • IAM
 
 ### Developer Tools
-Docker • Databricks • Git • Streamlit
+Terraform • Docker • Databricks • Git • Streamlit
 
 ---
 
@@ -31,42 +31,38 @@ Docker • Databricks • Git • Streamlit
 
 ## GitHub Event Lakehouse
 
-**Daily lakehouse pipeline on GH Archive (S3 + Apache Iceberg, Athena, dbt, MWAA Serverless) and a benchmark that changes one thing at a time (table layout or query engine) and explains each result from execution plans and file layout.**
+**[Live dashboard](https://gh-archive-lakehouse.streamlit.app/)** • **[Repository](https://github.com/jiminRolandSong/gh-archive-lakehouse)**
+
+**A daily lakehouse pipeline on GitHub event data (S3 + Apache Iceberg), and a benchmark that changes one thing at a time, table layout or query engine, and explains why each result differs.**
 
 ### Results
 
-One day = 3.9M rows, one week = 27.9M rows / 795 MB; both fit in memory on the test machine.
+Measured on one day (3.9M rows), one week (27.9M rows) and one month (118.8M rows, 3.5 GB as Parquet).
 
-- **Partitioning:** without day partitions, a one-day Athena query on the week table scanned 26.6 MB → 262.6 MB (about 10× the cost) while run time barely moved (2.16 s → 2.38 s)
-- **Column pruning:** reading 2 of 7 columns cut Athena's scan from 116.6 MB to 13.9 MB, the compressed size of those two columns
-- **PostgreSQL:** a B-tree index made a full-week aggregation slower, not faster (cold 35.9 s → 211.5 s): the plan walked the whole index and fetched every row from the heap in index order
-- **Engines:** DuckDB on one EC2 was fastest in all 32 query cells at this size; on the full 795 MB scan Athena was within 1.7×, and an always-on EC2 is cheaper than Athena only above 57–4,343 runs per hour depending on the query
-- **Trustworthy numbers:** frozen queries, cross-engine result-hash checks, shuffled cold/warm runs, and a reproducibility check whose failures (48 of 100 cells) are reported, not hidden
+- **Sorting:** sorting by `repo_id` made a one-repo lookup about 29× faster (1.56 s → 0.05 s), because DuckDB could skip all but 7 row groups
+- **Partitioning:** without day partitions, a one-day Athena query took about the same time but scanned 10× the data (26.6 MB → 262.6 MB), so it cost 10× more
+- **PostgreSQL:** the same small BRIN index made a one-day query 5× faster on a month of data (cold) but 1.8× slower on a week (warm), because the planner dropped its parallel plan
+- **Engines:** up to a week, DuckDB on one EC2 was fastest in 31 of 32 cells. At one month, Athena was 1.8–3.3× faster on the heavy queries (cold)
+- **Trustworthy numbers:** queries are frozen, every engine must return the same answer, and the rules and predictions were written down before measuring. 18 of 184 cells failed the reproducibility check, and they are marked in the reports
 
 ### Pipeline
 
-- Hourly ingestion from GH Archive to Amazon S3 with AWS Lambda and EventBridge Scheduler
-- Bronze → silver → gold Iceberg tables built daily by dbt-athena on MWAA Serverless, with idempotent day-partition replace and dbt tests on every run
-- Terraform for all AWS resources, failure alerts and runbooks; about $10 a month to run
-- Daily AI trend briefing with Claude API; Streamlit dashboard
+- Hourly ingestion to Amazon S3 with AWS Lambda and EventBridge Scheduler
+- Bronze → silver → gold Iceberg tables built daily by dbt on MWAA Serverless; re-running a day gives the same result
+- All AWS resources in Terraform, with failure alerts and runbooks, for about $10 a month
+- Daily AI trend summary with Claude API
 
 **Tech Stack**
 
 Amazon S3 • Apache Iceberg • Amazon Athena • AWS Glue • DuckDB • PostgreSQL • dbt Core • MWAA Serverless • Terraform • AWS Lambda • Claude API • Streamlit
-
-**Repository**
-
-https://github.com/jiminRolandSong/gh-archive-lakehouse
-
-**Live Demo**
-
-https://gh-archive-lakehouse.streamlit.app/
 
 *Previous version (Snowflake + Airflow, archived): [gh-archive-dbt](https://github.com/jiminRolandSong/gh-archive-dbt)*
 
 ---
 
 ## Yelp Streaming Analytics Pipeline
+
+**[Live dashboard](https://yelpnjimin.streamlit.app/)** • **[Repository](https://github.com/jiminRolandSong/yelp-streaming-pipeline)**
 
 **Streaming analytics platform built with Apache Kafka, PySpark, Databricks, Delta Lake, BigQuery, and Streamlit.**
 
@@ -81,17 +77,11 @@ https://gh-archive-lakehouse.streamlit.app/
 
 Apache Kafka • PySpark • Databricks • Delta Lake • BigQuery • Streamlit
 
-**Repository**
-
-https://github.com/jiminRolandSong/yelp-streaming-pipeline
-
-**Live Demo**
-
-https://yelpnjimin.streamlit.app/
-
 ---
 
 ## Financial Intelligence Pipeline
+
+**[Live dashboard](https://financial-pipeline-jiminsong.streamlit.app/)** • **[Repository](https://github.com/jiminRolandSong/financial-pipeline)**
 
 **Serverless financial analytics platform built on AWS, BigQuery, Claude API, and Streamlit.**
 
@@ -106,14 +96,6 @@ https://yelpnjimin.streamlit.app/
 **Tech Stack**
 
 AWS Lambda • Amazon S3 • EventBridge • BigQuery • Claude API • Streamlit
-
-**Repository**
-
-https://github.com/jiminRolandSong/financial-pipeline
-
-**Live Demo**
-
-https://financial-pipeline-jiminsong.streamlit.app/
 
 ---
 
