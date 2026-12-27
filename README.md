@@ -20,10 +20,10 @@ Apache Airflow • dbt Core • Apache Kafka • PySpark • Apache Iceberg
 Snowflake • BigQuery • Amazon Athena • DuckDB • PostgreSQL • Dimensional Modeling • Star Schema
 
 ### Cloud
-AWS Lambda • Amazon S3 • EventBridge • ECR • IAM
+AWS Lambda • Amazon S3 • Amazon EC2 • EventBridge • ECR • IAM
 
 ### Developer Tools
-Terraform • Docker • Databricks • Git • Streamlit
+Terraform • Docker • Kubernetes (k3s) • GitHub Actions • Databricks • Git • Streamlit
 
 ---
 
@@ -60,42 +60,54 @@ Amazon S3 • Apache Iceberg • Amazon Athena • AWS Glue • DuckDB • Postg
 
 ---
 
-## Yelp Streaming Analytics Pipeline
+## Bluesky Stream Platform
 
-**[Live dashboard](https://yelpnjimin.streamlit.app/)** • **[Repository](https://github.com/jiminRolandSong/yelp-streaming-pipeline)**
+**[Repository](https://github.com/jiminRolandSong/bluesky-stream-platform)** • *In progress*
 
-**Streaming analytics platform built with Apache Kafka, PySpark, Databricks, Delta Lake, BigQuery, and Streamlit.**
+**A real-time pipeline that streams Bluesky posts through Kafka into PostgreSQL, built to run 24/7 on one small AWS server and to recover from failures by itself.**
 
-### Highlights
+### How it works
 
-- Streamed Yelp Open Dataset events through Apache Kafka
-- Processed large-scale review data using PySpark on Databricks
-- Built a dimensional warehouse in BigQuery for analytics
-- Delivered interactive dashboards with AI-powered business insights
+- Each position moves forward only after the next step has the data: the stream cursor is saved after Kafka confirms, and Kafka offsets are saved in the same PostgreSQL transaction as the rows
+- Writes are idempotent, so processing the same message twice does not create duplicates or inflate the counts
+- Kafka and PostgreSQL (primary + replica, daily backups to S3) run on single-node Kubernetes (k3s) on an EC2 Spot instance, with a $25 monthly budget cap
+
+### Results so far
+
+- **First 72-hour run failed:** the consumer ran out of memory and restarted 994 times, and only about 10% of minutes had stored posts. The main fix was limiting how much the Kafka client prefetches
+- **Second 72-hour run passed:** 13.0M events. AWS stopped the server 9 times and it recovered by itself every time, with no new gaps recorded
+- **After that run:** one oversized event stopped ingestion for almost 10 hours, and 101,770 events were deleted from Kafka during the catch-up before they were stored. I raised the size limit and capped the catch-up speed
+- **Next:** SLO alerts, failover and restore drills, and fault-injection tests
 
 **Tech Stack**
 
-Apache Kafka • PySpark • Databricks • Delta Lake • BigQuery • Streamlit
+Apache Kafka • PostgreSQL • CloudNativePG • Kubernetes (k3s) • Python • Terraform • GitHub Actions • Amazon EC2 • Amazon S3 • OpenTelemetry • Grafana Cloud
 
 ---
 
-## Financial Intelligence Pipeline
+## Database Intelligence Platform (DIP)
 
-**[Live dashboard](https://financial-pipeline-jiminsong.streamlit.app/)** • **[Repository](https://github.com/jiminRolandSong/financial-pipeline)**
+**[Interactive walkthrough](https://jiminrolandsong.github.io/DIP/)** • **[Repository](https://github.com/jiminRolandSong/DIP)** • *In progress*
 
-**Serverless financial analytics platform built on AWS, BigQuery, Claude API, and Streamlit.**
+**A database monitoring tool that answers one question when load rises: did the database get more calls, or did each call get slower?**
 
-### Highlights
+### How it works
 
-- Automated equity market data ingestion with AWS Lambda and EventBridge
-- Cross-cloud analytics pipeline from Amazon S3 to BigQuery
-- Idempotent MERGE-based warehouse loading
-- AI-powered market insights generated with Claude API
-- Interactive financial dashboard built with Streamlit
+- Compares the last complete minute with the previous five, ranks query groups by execution load, and links each finding to the samples behind it
+- Reads PostgreSQL statistics with a read-only account and does not collect SQL text
+- When samples are missing or permissions are limited, it says the result is inconclusive instead of guessing
+
+### Results so far
+
+Measured on synthetic workloads, not production databases.
+
+- **Diagnosis:** told normal load, a volume surge and lock contention apart in all three repeated runs of each scenario
+- **Overhead:** collecting every 15 seconds cost a median 1.0% of throughput across five paired trials, which ranged from -3.1% to 3.7% on a noisy shared host
+- **Continuity:** a 24-hour cloud trial stored all 5,760 expected samples
 
 **Tech Stack**
 
-AWS Lambda • Amazon S3 • EventBridge • BigQuery • Claude API • Streamlit
+Python • FastAPI • PostgreSQL • SQLAlchemy • React • TypeScript • Docker • GitHub Actions • Railway • Cloudflare Workers • Supabase
 
 ---
 
@@ -124,3 +136,10 @@ https://linkedin.com/in/jimin-song-985240203
 **Email**
 
 aangava1117@gmail.com
+
+---
+
+# 🗂 Earlier Projects
+
+- **Yelp Streaming Analytics:** Kafka, PySpark on Databricks and BigQuery ([dashboard](https://yelpnjimin.streamlit.app/), [repository](https://github.com/jiminRolandSong/yelp-streaming-pipeline))
+- **Financial Intelligence Pipeline:** daily stock data with AWS Lambda, S3 and BigQuery ([dashboard](https://financial-pipeline-jiminsong.streamlit.app/), [repository](https://github.com/jiminRolandSong/financial-pipeline))
