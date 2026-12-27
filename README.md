@@ -87,27 +87,32 @@ Apache Kafka • PostgreSQL • CloudNativePG • Kubernetes (k3s) • Python �
 
 ## Database Intelligence Platform (DIP)
 
-**[Interactive walkthrough](https://jiminrolandsong.github.io/DIP/)** • **[Repository](https://github.com/jiminRolandSong/DIP)** • *In progress*
+**[Cloud staging demo](https://dip-ingress.dip-staging-741e6515.workers.dev/)** • **[Interactive walkthrough](https://jiminrolandsong.github.io/DIP/)** • **[Repository](https://github.com/jiminRolandSong/DIP)** • *In development*
 
-**A database monitoring tool that answers one question when load rises: did the database get more calls, or did each call get slower?**
+**An agent-based database observability and performance analytics platform that explains whether rising database load comes from more calls, slower queries, or possible lock contention.**
 
 ### How it works
 
-- Compares the last complete minute with the previous five, ranks query groups by execution load, and links each finding to the samples behind it
-- Reads PostgreSQL statistics with a read-only account and does not collect SQL text
-- When samples are missing or permissions are limited, it says the result is inconclusive instead of guessing
+- PostgreSQL and MySQL agents collect read-only statistics without collecting SQL text. They send telemetry over authenticated HTTPS and buffer samples locally in SQLite during connectivity failures.
+- The analysis engine ranks pseudonymous query groups by execution load, compares one-minute windows with the previous five, and links findings to the underlying measurements. Missing data or restricted visibility can produce an inconclusive result.
+- An interactive dashboard presents query rankings, incidents, forecasts and agent health. An optional, locally tested DBA Copilot uses evidence-backed explanations with deterministic fallback.
+- A cloud staging pipeline separates the monitored database, workload, agent, ingestion gateway, receiver and telemetry storage across Railway, Cloudflare Workers and Supabase.
 
-### Results so far
+### Results and validation
 
-Measured on synthetic workloads, not production databases.
+Measured on synthetic workloads, not production customer databases.
 
-- **Diagnosis:** told normal load, a volume surge and lock contention apart in all three repeated runs of each scenario
-- **Overhead:** collecting every 15 seconds cost a median 1.0% of throughput across five paired trials, which ranged from -3.1% to 3.7% on a noisy shared host
-- **Continuity:** a 24-hour cloud trial stored all 5,760 expected samples
+- **Diagnosis:** distinguished normal load, volume surges and lock contention in all three repeated runs of each scenario. [Experiment report](https://github.com/jiminRolandSong/DIP/blob/main/docs/M4_REPORT.md)
+- **Collection overhead:** median throughput loss of 1.0% across five paired trials at a 15-second sampling interval on a shared host.
+- **Cloud reliability:** a 24-hour staging trial stored all 5,760 expected 15-second slots, with no missing or duplicate slots, despite 29 delivery errors. Median receipt delay was 2.18 s (p95 3.41 s, including clock effects). [Verification report](https://github.com/jiminRolandSong/DIP/blob/main/docs/experiments/M23_5_VERIFICATION.md)
+
+### Current stage
+
+The public demo uses a synthetic PostgreSQL database and a bounded pgbench workload. A private, single-PC workspace supports invitation-based accounts, owner/viewer permissions, agent enrollment and token rotation. [Local workspace guide](https://github.com/jiminRolandSong/DIP/blob/main/docs/M25_WORKSPACE.md) · Public customer onboarding and independent-site validation remain in development.
 
 **Tech Stack**
 
-Python • FastAPI • PostgreSQL • SQLAlchemy • React • TypeScript • Docker • GitHub Actions • Railway • Cloudflare Workers • Supabase
+Python • FastAPI • PostgreSQL • MySQL • SQLAlchemy • SQLite • React • TypeScript • Docker • GitHub Actions • Railway • Cloudflare Workers • Supabase
 
 ---
 
