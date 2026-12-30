@@ -62,9 +62,9 @@ Amazon S3 • Apache Iceberg • Amazon Athena • AWS Glue • DuckDB • Postg
 
 ## Bluesky Stream Platform
 
-**[Repository](https://github.com/jiminRolandSong/bluesky-stream-platform)** • *In progress*
+**[Live dashboard (Grafana)](https://orangehallway460.grafana.net/public-dashboards/2f99996e32f5510f98fc7791b678525b)** • **[Repository](https://github.com/jiminRolandSong/bluesky-stream-platform)** • *In progress*
 
-**A real-time pipeline that streams Bluesky posts through Kafka into PostgreSQL, built to run 24/7 on one small AWS server and to recover from failures by itself.**
+**A real-time pipeline that streams Bluesky posts through Kafka into PostgreSQL, running 24/7 on one small AWS server since December 20, 2026 and built to recover from failures by itself.**
 
 ### How it works
 
@@ -76,8 +76,10 @@ Amazon S3 • Apache Iceberg • Amazon Athena • AWS Glue • DuckDB • Postg
 
 - **First 72-hour run failed:** the consumer ran out of memory and restarted 994 times, and only about 10% of minutes had stored posts. The main fix was limiting how much the Kafka client prefetches
 - **Second 72-hour run passed:** 13.0M events. AWS stopped the server 9 times and it recovered by itself every time, with no new gaps recorded
-- **After that run:** one oversized event stopped ingestion for almost 10 hours, and 101,770 events were deleted from Kafka during the catch-up before they were stored. I raised the size limit and capped the catch-up speed
-- **Next:** SLO alerts, failover and restore drills, and fault-injection tests
+- **A real outage:** one oversized event stopped ingestion for almost 10 hours, and Kafka deleted 101,770 events during the catch-up before they were stored. I fetched all of them again, raised the size limit and capped the catch-up speed
+- **SLOs and alerts:** the target is 97% of new posts stored within 30 seconds, with burn-rate alerts by email. The first alert fired on a real delay
+- **Automatic failover, tested in CI:** writes stopped for 3–18 s when the primary database pod was deleted, with no events lost
+- **Next:** failover and backup-restore drills on AWS, then fault-injection tests
 
 **Tech Stack**
 
